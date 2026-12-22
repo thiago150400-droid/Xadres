@@ -1,0 +1,566 @@
+<!-- ... existing code ... -->
+    /* Paleta clássica moderna de madeira/oliva suave */
+    .square.light {
+      background-color: #ebecd0;
+      color: #5c7a3b;
+    }
+
+    .square.dark {
+      background-color: #779556;
+      color: #ebecd0;
+    }
+
+    /* Tema alternativo: Madeira */
+    .chess-board.theme-wood .square.light {
+      background-color: #f0d9b5;
+      color: #946f51;
+    }
+
+    .chess-board.theme-wood .square.dark {
+      background-color: #b58863;
+      color: #f0d9b5;
+    }
+
+    /* Destaques de estado das casas */
+<!-- ... existing code ... -->
+        <!-- Seletor de Modo de Jogo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="gameMode" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Modo de Jogo</label>
+            <select id="gameMode" class="w-full rounded-xl bg-slate-900 border border-slate-600 text-slate-100 text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="pvp">2 Jogadores (Local)</option>
+              <option value="ai-easy">Contra IA — Fácil</option>
+              <option value="ai-medium" selected>Contra IA — Médio</option>
+              <option value="online">Multiplayer Online</option>
+            </select>
+          </div>
+          <div>
+            <label for="playerColorSelect" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Sua cor (vs IA)</label>
+            <select id="playerColorSelect" class="w-full rounded-xl bg-slate-900 border border-slate-600 text-slate-100 text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="w" selected>Brancas (começa)</option>
+              <option value="b">Pretas</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Painel de Multiplayer Online (exibido apenas no modo online) -->
+        <div id="onlinePanel" class="hidden rounded-xl bg-slate-900/75 border border-emerald-500/30 p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+              <span id="onlineStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              Multiplayer Online
+            </span>
+            <span id="onlineStatusText" class="text-[11px] text-slate-400 font-medium">Desconectado</span>
+          </div>
+
+          <div id="onlineLobbyControls" class="flex flex-col gap-2">
+            <button id="createRoomBtn" type="button" class="action-btn w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow">
+              Criar Sala (jogar de Brancas)
+            </button>
+            <div class="flex gap-1.5">
+              <input id="roomCodeInput" type="text" maxlength="8" placeholder="Código da sala" class="flex-1 min-w-0 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 text-xs uppercase tracking-widest px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="joinRoomBtn" type="button" class="action-btn py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shrink-0">
+                Entrar (Pretas)
+              </button>
+            </div>
+          </div>
+
+          <div id="onlineRoomActive" class="hidden flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2 bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5">
+              <div class="text-xs text-slate-300">
+                Sala: <span id="activeRoomCode" class="font-mono font-bold text-emerald-300 tracking-widest">------</span>
+              </div>
+              <button id="copyRoomCodeBtn" type="button" class="action-btn text-[11px] font-semibold px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-600">
+                Copiar
+              </button>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="resignBtn" type="button" class="action-btn flex-1 py-1.5 px-2 rounded-lg bg-rose-600/85 hover:bg-rose-500 text-white text-xs font-semibold">
+                Desistir
+              </button>
+              <button id="leaveRoomBtn" type="button" class="action-btn flex-1 py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold border border-slate-600">
+                Sair da sala
+              </button>
+            </div>
+          </div>
+
+          <p id="onlineFeedback" class="hidden text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5"></p>
+        </div>
+
+        <!-- Botões principais de ação -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <button id="newGameBtn" type="button" class="action-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-900/30">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 0 0 4.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 0 1-15.357-2m15.357 2H15"/>
+            </svg>
+            Novo
+          </button>
+
+          <button id="undoBtn" type="button" class="action-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed text-slate-100 text-xs sm:text-sm font-semibold border border-slate-600">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 14 4 9l5-5"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+            </svg>
+            Desfazer
+          </button>
+
+          <button id="flipBtn" type="button" class="action-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs sm:text-sm font-semibold border border-slate-600">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+            </svg>
+            Inverter
+          </button>
+
+          <button id="themeBtn" type="button" class="action-btn flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs sm:text-sm font-semibold border border-slate-600" title="Alternar entre tabuleiro verde e madeira">
+            <span id="themeSwatch" class="w-3.5 h-3.5 rounded-sm bg-[#779556] border border-white/40 shrink-0"></span>
+            <span id="themeLabel">Verde</span>
+          </button>
+        </div>
+      </div>
+<!-- ... existing code ... -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =====================================================================
+       XADREZ CLÁSSICO — MOTOR COMPLETO EM JAVASCRIPT + MULTIPLAYER FIREBASE
+<!-- ... existing code ... -->
+      let aiThinking = false;
+      let aiTimeoutId = null;
+      let pendingPromotion = null; // { moves: [...], from, to }
+      let boardTheme = 'green'; // 'green' | 'wood'
+
+      // Estado do Multiplayer Online (Firebase Firestore)
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+      let db = null;
+      let auth = null;
+      let currentUser = null;
+      let roomCode = null;
+      let onlineRole = null; // 'w' | 'b'
+      let roomUnsubscribe = null;
+      let roomOpponentJoined = false;
+      let lastSyncedMoveCount = -1;
+
+      async function ensureFirebaseReady() {
+        if (db && currentUser) return true;
+        try {
+          if (typeof __firebase_config === 'undefined') {
+            showOnlineFeedback('Configuração do Firebase não disponível neste ambiente.');
+            return false;
+          }
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+          return Boolean(currentUser);
+        } catch (err) {
+          console.error('Erro ao inicializar Firebase:', err);
+          showOnlineFeedback('Não foi possível conectar ao servidor online.');
+          return false;
+        }
+      }
+
+      function showOnlineFeedback(msg) {
+        const el = document.getElementById('onlineFeedback');
+        if (!msg) {
+          el.classList.add('hidden');
+          el.textContent = '';
+          return;
+        }
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      function updateOnlineStatusUI(status, text) {
+        const dot = document.getElementById('onlineStatusDot');
+        const label = document.getElementById('onlineStatusText');
+        label.textContent = text;
+        dot.className = 'w-2 h-2 rounded-full ' + (
+          status === 'connected' ? 'bg-emerald-400' :
+          status === 'waiting' ? 'bg-amber-400 animate-pulse' :
+          'bg-slate-500'
+        );
+      }
+
+      function generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      function serializeState(s) {
+        return JSON.stringify(s);
+      }
+
+      function deserializeState(json) {
+        try {
+          return JSON.parse(json);
+        } catch {
+          return null;
+        }
+      }
+
+      async function createOnlineRoom() {
+        showOnlineFeedback('');
+        const ready = await ensureFirebaseReady();
+        if (!ready || !currentUser) return;
+
+        leaveOnlineRoom(false);
+        const code = generateRoomCode();
+        const initial = createInitialState();
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'chess_rooms', code);
+
+        try {
+          await setDoc(roomRef, {
+            code,
+            whiteUid: currentUser.uid,
+            blackUid: null,
+            status: 'waiting',
+            stateJson: serializeState(initial),
+            updatedAt: Date.now()
+          });
+          roomCode = code;
+          onlineRole = 'w';
+          playerColor = 'w';
+          flipped = false;
+          roomOpponentJoined = false;
+          state = initial;
+          snapshots = [];
+          lastSyncedMoveCount = 0;
+          selectedSquare = null;
+          legalMovesForSelected = [];
+
+          document.getElementById('onlineLobbyControls').classList.add('hidden');
+          document.getElementById('onlineRoomActive').classList.remove('hidden');
+          document.getElementById('activeRoomCode').textContent = code;
+          updateOnlineStatusUI('waiting', 'Aguardando oponente...');
+          subscribeToRoom(code);
+          renderAll();
+        } catch (err) {
+          console.error('Erro ao criar sala:', err);
+          showOnlineFeedback('Falha ao criar a sala. Tente novamente.');
+        }
+      }
+
+      async function joinOnlineRoom() {
+        showOnlineFeedback('');
+        const input = document.getElementById('roomCodeInput');
+        const code = (input.value || '').trim().toUpperCase();
+        if (!code || code.length < 4) {
+          showOnlineFeedback('Digite um código de sala válido.');
+          return;
+        }
+
+        const ready = await ensureFirebaseReady();
+        if (!ready || !currentUser) return;
+
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'chess_rooms', code);
+        try {
+          const snap = await getDoc(roomRef);
+          if (!snap.exists()) {
+            showOnlineFeedback('Sala não encontrada. Verifique o código.');
+            return;
+          }
+          const data = snap.data();
+          if (data.whiteUid === currentUser.uid) {
+            onlineRole = 'w';
+          } else if (!data.blackUid || data.blackUid === currentUser.uid) {
+            onlineRole = 'b';
+            if (!data.blackUid) {
+              await updateDoc(roomRef, {
+                blackUid: currentUser.uid,
+                status: 'playing',
+                updatedAt: Date.now()
+              });
+            }
+          } else {
+            showOnlineFeedback('Esta sala já está cheia.');
+            return;
+          }
+
+          leaveOnlineRoom(false);
+          roomCode = code;
+          playerColor = onlineRole;
+          flipped = onlineRole === 'b';
+          const loaded = deserializeState(data.stateJson);
+          if (loaded) {
+            state = loaded;
+            lastSyncedMoveCount = loaded.history ? loaded.history.length : 0;
+          } else {
+            state = createInitialState();
+            lastSyncedMoveCount = 0;
+          }
+          snapshots = [];
+          selectedSquare = null;
+          legalMovesForSelected = [];
+
+          document.getElementById('onlineLobbyControls').classList.add('hidden');
+          document.getElementById('onlineRoomActive').classList.remove('hidden');
+          document.getElementById('activeRoomCode').textContent = code;
+          updateOnlineStatusUI('connected', 'Conectado');
+          subscribeToRoom(code);
+          renderAll();
+        } catch (err) {
+          console.error('Erro ao entrar na sala:', err);
+          showOnlineFeedback('Erro ao entrar na sala. Tente novamente.');
+        }
+      }
+
+      function subscribeToRoom(code) {
+        if (roomUnsubscribe) {
+          roomUnsubscribe();
+          roomUnsubscribe = null;
+        }
+        if (!db || !currentUser) return;
+
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'chess_rooms', code);
+        roomUnsubscribe = onSnapshot(roomRef, (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          roomOpponentJoined = Boolean(data.whiteUid && data.blackUid);
+
+          if (data.status === 'waiting' && !roomOpponentJoined) {
+            updateOnlineStatusUI('waiting', 'Aguardando oponente...');
+          } else {
+            updateOnlineStatusUI('connected', onlineRole === 'w' ? 'Você: Brancas' : 'Você: Pretas');
+          }
+
+          const remoteState = deserializeState(data.stateJson);
+          if (!remoteState) return;
+
+          const remoteCount = remoteState.history ? remoteState.history.length : 0;
+          const wasGameOver = state.gameOver;
+          state = remoteState;
+          selectedSquare = null;
+          legalMovesForSelected = [];
+
+          if (remoteCount > lastSyncedMoveCount && remoteCount > 0) {
+            const last = remoteState.history[remoteCount - 1];
+            if (remoteState.gameOver) playSound('gameover');
+            else if (last && last.castle) playSound('castle');
+            else if (last && last.captured) playSound('capture');
+            else playSound('move');
+          }
+          lastSyncedMoveCount = remoteCount;
+
+          renderAll();
+          if (state.gameOver && !wasGameOver) {
+            showGameOverModal();
+          } else if (!state.gameOver && wasGameOver) {
+            gameOverModal.classList.add('hidden');
+          }
+        }, (err) => {
+          console.error('Erro na sincronização em tempo real:', err);
+          showOnlineFeedback('Conexão instável com a sala.');
+        });
+      }
+
+      async function syncOnlineState(newState) {
+        if (gameMode !== 'online' || !roomCode || !db || !currentUser) return;
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'chess_rooms', roomCode);
+          await updateDoc(roomRef, {
+            stateJson: serializeState(newState),
+            status: newState.gameOver ? 'finished' : (roomOpponentJoined ? 'playing' : 'waiting'),
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.error('Erro ao sincronizar lance:', err);
+          showOnlineFeedback('Erro ao enviar lance para o servidor.');
+        }
+      }
+
+      function leaveOnlineRoom(resetUI = true) {
+        if (roomUnsubscribe) {
+          roomUnsubscribe();
+          roomUnsubscribe = null;
+        }
+        roomCode = null;
+        onlineRole = null;
+        roomOpponentJoined = false;
+        lastSyncedMoveCount = -1;
+        if (resetUI) {
+          document.getElementById('onlineLobbyControls').classList.remove('hidden');
+          document.getElementById('onlineRoomActive').classList.add('hidden');
+          updateOnlineStatusUI('offline', 'Desconectado');
+          showOnlineFeedback('');
+        }
+      }
+
+      function resignOnlineGame() {
+        if (gameMode !== 'online' || !roomCode || state.gameOver) return;
+        const winner = opposite(onlineRole);
+        const loserName = onlineRole === 'w' ? 'Brancas' : 'Pretas';
+        const winnerName = winner === 'w' ? 'Brancas' : 'Pretas';
+        state.gameOver = true;
+        state.result = {
+          type: 'resign',
+          winner,
+          title: 'Desistência!',
+          message: `As ${loserName} desistiram. Vitória das ${winnerName}!`
+        };
+        playSound('gameover');
+        renderAll();
+        showGameOverModal();
+        syncOnlineState(state);
+      }
+
+      // Garante que não há bloco duplicado ou chave aberta antes do motor do jogo
+      function createInitialBoard() {
+<!-- ... existing code ... -->
+      function commitMove(move) {
+        snapshots.push(cloneState(state));
+        const allLegal = generateLegalMoves(state, state.turn);
+        const { enemyInCheck, isMate } = executeMoveOnState(state, move, allLegal);
+
+        selectedSquare = null;
+        legalMovesForSelected = [];
+
+        if (state.gameOver) playSound('gameover');
+        else if (enemyInCheck || isMate) playSound('check');
+        else if (move.castle) playSound('castle');
+        else if (move.captured) playSound('capture');
+        else playSound('move');
+
+        renderAll();
+        if (state.gameOver) showGameOverModal();
+        else maybeTriggerAI();
+
+        if (gameMode === 'online' && roomCode) {
+          lastSyncedMoveCount = state.history.length;
+          syncOnlineState(state);
+        }
+      }
+
+      function handleSquareClick(r, c) {
+        if (state.gameOver || aiThinking || pendingPromotion) return;
+        if (gameMode.startsWith('ai-') && state.turn !== playerColor) return;
+        if (gameMode === 'online') {
+          if (!roomCode) {
+            showOnlineFeedback('Crie ou entre em uma sala para jogar online.');
+            return;
+          }
+          if (!roomOpponentJoined) {
+            showOnlineFeedback('Aguardando um oponente entrar na sala.');
+            return;
+          }
+          if (state.turn !== onlineRole) return;
+        }
+
+        // Se já existe uma peça selecionada, verifica se o clique é um destino válido
+<!-- ... existing code ... -->
+        const isAI = gameMode.startsWith('ai-');
+        const labelFor = (c) => {
+          const base = c === 'w' ? 'Brancas' : 'Pretas';
+          if (gameMode === 'online' && roomCode) {
+            return c === onlineRole ? `${base} (Você)` : `${base} (Oponente)`;
+          }
+          if (isAI && c !== playerColor) {
+            return `${base} (${gameMode === 'ai-easy' ? 'IA Fácil' : 'IA Médio'})`;
+          }
+          if (isAI && c === playerColor) return `${base} (Você)`;
+          return base;
+        };
+
+        const configureBar = (prefix, color) => {
+<!-- ... existing code ... -->
+        // Botão desfazer
+        document.getElementById('undoBtn').disabled = snapshots.length === 0 || aiThinking || gameMode === 'online';
+      }
+
+      function renderAll() {
+<!-- ... existing code ... -->
+      function startNewGame() {
+        if (aiTimeoutId) {
+          clearTimeout(aiTimeoutId);
+          aiTimeoutId = null;
+        }
+        aiThinking = false;
+        pendingPromotion = null;
+        promotionModal.classList.add('hidden');
+        gameOverModal.classList.add('hidden');
+        selectedSquare = null;
+        legalMovesForSelected = [];
+        snapshots = [];
+        state = createInitialState();
+
+        if (gameMode === 'online' && roomCode) {
+          lastSyncedMoveCount = 0;
+          renderAll();
+          syncOnlineState(state);
+          return;
+        }
+
+        if (gameMode.startsWith('ai-')) {
+          flipped = playerColor === 'b';
+        }
+        renderAll();
+        maybeTriggerAI();
+      }
+
+      function undoLastMove() {
+        if (snapshots.length === 0 || aiThinking || gameMode === 'online') return;
+        if (aiTimeoutId) {
+<!-- ... existing code ... -->
+      document.getElementById('flipBtn').addEventListener('click', () => {
+        flipped = !flipped;
+        renderAll();
+      });
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        boardTheme = boardTheme === 'green' ? 'wood' : 'green';
+        boardEl.classList.toggle('theme-wood', boardTheme === 'wood');
+        document.getElementById('themeLabel').textContent = boardTheme === 'green' ? 'Verde' : 'Madeira';
+        document.getElementById('themeSwatch').className = `w-3.5 h-3.5 rounded-sm border border-white/40 shrink-0 ${boardTheme === 'green' ? 'bg-[#779556]' : 'bg-[#b58863]'}`;
+      });
+
+      document.getElementById('gameMode').addEventListener('change', (e) => {
+        gameMode = e.target.value;
+        const isAI = gameMode.startsWith('ai-');
+        const isOnline = gameMode === 'online';
+        document.getElementById('playerColorSelect').disabled = !isAI;
+        document.getElementById('onlinePanel').classList.toggle('hidden', !isOnline);
+        if (!isOnline) {
+          leaveOnlineRoom(true);
+        }
+        startNewGame();
+      });
+
+      document.getElementById('createRoomBtn').addEventListener('click', createOnlineRoom);
+      document.getElementById('joinRoomBtn').addEventListener('click', joinOnlineRoom);
+      document.getElementById('resignBtn').addEventListener('click', resignOnlineGame);
+      document.getElementById('leaveRoomBtn').addEventListener('click', () => {
+        leaveOnlineRoom(true);
+        startNewGame();
+      });
+
+      document.getElementById('copyRoomCodeBtn').addEventListener('click', () => {
+        if (!roomCode) return;
+        const temp = document.createElement('textarea');
+        temp.value = roomCode;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          const btn = document.getElementById('copyRoomCodeBtn');
+          btn.textContent = 'Copiado!';
+          setTimeout(() => { btn.textContent = 'Copiar'; }, 1500);
+        } catch {
+          showOnlineFeedback(`Código da sala: ${roomCode}`);
+        }
+        document.body.removeChild(temp);
+      });
+
+      document.getElementById('playerColorSelect').addEventListener('change', (e) => {
+<!-- ... existing code ... -->
